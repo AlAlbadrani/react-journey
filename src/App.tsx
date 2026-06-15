@@ -1,19 +1,32 @@
-import {useState} from 'react'
+import { useState, useEffect } from 'react'
+
+interface Vehicle {
+  id: number
+  make: string
+  model: string
+  year: number
+  type: string
+}
 
 function App() {
-  
-  const [count, setCount] = useState(0)
+  const [vehicles, setVehicles] = useState<Vehicle[]>([])
 
-  const [name, setName] = useState("Type your name")
-  
+  useEffect(() => {
+    fetch('http://localhost:5271/vehicles')
+      .then(response => response.json())
+      .then(data => setVehicles(data))
+  }, [])
+
   return (
     <div>
-      <h2>Hello {name}!</h2>
-      <h1>Counter: {count}</h1>
-      <button onClick= {() => setCount(count +1)}>Increment</button>
-      <button onClick= {() => setCount(count -1)}>Decrement</button>
-      <button onClick= {() => setCount(0)}>Reset</button>
-      <input type = "text" onChange={(e) => setName(e.target.value)} placeholder='Type your name' />
+      <h1>My Vehicles</h1>
+      <ul>
+        {vehicles.map(vehicle => (
+          <li key={vehicle.id}>
+            {vehicle.year} {vehicle.make} {vehicle.model} ({vehicle.type})
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
